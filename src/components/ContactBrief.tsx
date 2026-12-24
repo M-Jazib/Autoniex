@@ -171,28 +171,13 @@ Project Overview: ${details || 'N/A'}
     };
 
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${contactEmail}`, {
+      const res = await fetch('/send-brief.php', {
         method: 'POST',
-        keepalive: true,
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          _subject: `New Autoniex Project Enquiry from ${payload.name} (${company.trim() || 'Home-Service Lead'})`,
-          _template: 'table',
-          _captcha: 'false',
-          name: payload.name,
-          email: payload.email,
-          company: payload.company,
-          phone: payload.phone,
-          service: payload.service,
-          engagement_model: payload.engagement_model,
-          budget: payload.budget,
-          project_details: payload.project_details,
-          privacy_consent: 'Agreed to be contacted about enquiry',
-          submission_time: payload.submission_time,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json().catch(() => null);
