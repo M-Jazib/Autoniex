@@ -96,7 +96,7 @@ if (!$consent) {
 }
 
 $to      = 'info@autoniex.com';
-$subject = 'Form Submitted';
+$subject = 'New Autoniex Brief: ' . $name . ($company !== '' ? ' (' . $company . ')' : '');
 $safeSub = '=?UTF-8?B?' . base64_encode($subject) . '?=';
 $safeName = '=?UTF-8?B?' . base64_encode($name) . '?=';
 
