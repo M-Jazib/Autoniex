@@ -104,6 +104,8 @@ export default function RootLayout({
         {/* DNS prefetch & preconnect for critical third-party origins */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://formsubmit.co" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://formsubmit.co" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://connect.facebook.net" />
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />

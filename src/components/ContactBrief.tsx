@@ -173,6 +173,7 @@ Project Overview: ${details || 'N/A'}
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${contactEmail}`, {
         method: 'POST',
+        keepalive: true,
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -181,7 +182,6 @@ Project Overview: ${details || 'N/A'}
           _subject: `New Autoniex Project Enquiry from ${payload.name} (${company.trim() || 'Home-Service Lead'})`,
           _template: 'table',
           _captcha: 'false',
-          _replyto: payload.email,
           name: payload.name,
           email: payload.email,
           company: payload.company,
