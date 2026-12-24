@@ -101,7 +101,7 @@
   Header set X-XSS-Protection "1; mode=block"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   # Pre-connect hints for third-party origins
-  Header add Link "</fonts.googleapis.com>; rel=preconnect"
+  Header add Link "<https://fonts.googleapis.com>; rel=preconnect"
   Header add Link "<https://www.googletagmanager.com>; rel=preconnect"
 </IfModule>
 
