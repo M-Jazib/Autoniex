@@ -47,7 +47,8 @@ interface SiteContextType {
 
 const SiteContext = createContext<SiteContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'autoniex_cms_data_v5';
+const STORAGE_KEY = 'autoniex_cms_data_v6';
+const LEGACY_STORAGE_KEY = 'autoniex_cms_data_v5';
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>(INITIAL_PORTFOLIO);
@@ -59,7 +60,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Load from LocalStorage
+  // Load from LocalStorage (and safely preserve YouTube video links / custom projects from v5)
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -72,6 +73,42 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
         if (parsed.faqs) setFaqs(parsed.faqs);
         if (parsed.customPages) setCustomPages(parsed.customPages);
         if (parsed.settings) setSettings(parsed.settings);
+      } else {
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          if (Array.isArray(legacy.portfolio)) {
+            const legacyVideoMap = new Map<string, string>();
+            const defaultIds = new Set(INITIAL_PORTFOLIO.map((p) => p.id));
+            const customAdded: PortfolioItem[] = [];
+            legacy.portfolio.forEach((p: PortfolioItem) => {
+              if (p?.id && p?.video && defaultIds.has(p.id)) {
+                legacyVideoMap.set(p.id, p.video);
+              } else if (p?.id && !defaultIds.has(p.id)) {
+                customAdded.push(p);
+              }
+            });
+            const mergedPortfolio = [
+              ...customAdded,
+              ...INITIAL_PORTFOLIO.map((p) =>
+                legacyVideoMap.has(p.id) ? { ...p, video: legacyVideoMap.get(p.id) } : p
+              ),
+            ];
+            setPortfolio(mergedPortfolio);
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({
+                portfolio: mergedPortfolio,
+                hero: DEFAULT_HERO,
+                services: SERVICES,
+                plans: ENGAGEMENT_PLANS,
+                faqs: FAQS,
+                customPages: DEFAULT_CUSTOM_PAGES,
+                settings: DEFAULT_SETTINGS,
+              })
+            );
+          }
+        }
       }
     } catch (e) {
       console.error('Failed to load CMS data from localStorage:', e);

@@ -4,8 +4,23 @@ import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Menu, X, Sparkles, Sun, Moon, Zap, ChevronDown, Cpu, Bot, Layout, ArrowRight } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Sun,
+  Moon,
+  Zap,
+  ChevronDown,
+  Cpu,
+  Bot,
+  Layout,
+  Rocket,
+  ArrowRight,
+  Phone,
+} from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { useSiteContent } from '@/context/SiteContext';
+import { PHONE_DISPLAY, PHONE_HREF, hasValidBookingUrl } from '@/lib/booking';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -15,11 +30,13 @@ export default function Navbar() {
   const navRef = useRef<HTMLDivElement>(null);
   const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const { theme, toggleTheme } = useTheme();
+  const { settings } = useSiteContent();
   const pathname = usePathname();
   const router = useRouter();
 
-  // Are we on homepage?
   const isHome = pathname === '/';
+  const phoneDisplay = settings.phone || PHONE_DISPLAY;
+  const hasBooking = hasValidBookingUrl(settings.calendlyUrl);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,7 +46,6 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Auto-scroll when landing on homepage with a hash (e.g. /#contact)
   useEffect(() => {
     if (isHome && typeof window !== 'undefined' && window.location.hash) {
       const hash = window.location.hash;
@@ -48,8 +64,8 @@ export default function Navbar() {
 
   const solutions = [
     {
-      title: 'n8n Workflow Automation',
-      desc: 'Self-hosted 24/7 pipelines & integrations',
+      title: 'Automation Systems (n8n)',
+      desc: 'No more manual follow-ups or copy-paste',
       href: '/p/n8n-automation/',
       icon: Cpu,
       color: 'text-volt',
@@ -57,19 +73,27 @@ export default function Navbar() {
     },
     {
       title: 'Custom AI Agents & Voice',
-      desc: 'Telephony bots & 80%+ support deflection',
+      desc: '24/7 call answering & 80%+ deflection',
       href: '/p/ai-agents/',
       icon: Bot,
       color: 'text-cyber-teal',
       badge: '24/7 LIVE',
     },
     {
-      title: 'Next.js Web Development',
-      desc: 'Sub-second custom high-conversion sites',
+      title: 'High-Performance Websites',
+      desc: 'Fast sites that turn visits into booked jobs',
       href: '/p/web-development/',
       icon: Layout,
       color: 'text-volt',
-      badge: 'SUB-SECOND',
+      badge: 'FAST',
+    },
+    {
+      title: 'Growth & Marketing Engines',
+      desc: 'Follow-ups that bring old leads back',
+      href: '/p/growth-marketing/',
+      icon: Rocket,
+      color: 'text-cyber-orange',
+      badge: 'FOLLOW-UP',
     },
   ];
 
@@ -81,12 +105,10 @@ export default function Navbar() {
     { label: 'Contact', href: '#contact' },
   ];
 
-  // Smart anchor navigation: scroll to section AND update URL hash
   function handleNavClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
     if (href.startsWith('#')) {
       e.preventDefault();
       if (isHome) {
-        // Homepage par: scroll karo + URL mein #contact dikhao
         const id = href.slice(1);
         const el = id ? document.getElementById(id) : null;
         if (el) {
@@ -94,7 +116,6 @@ export default function Navbar() {
           window.history.pushState(null, '', href);
         }
       } else {
-        // Doosre page se: autoniex.com/#contact par navigate karo
         router.push('/' + href);
       }
       setMobileOpen(false);
@@ -131,33 +152,21 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'glass-nav py-3 shadow-[0_2px_32px_rgba(198,245,46,0.08)]'
-          : 'bg-transparent py-5'
+          ? 'glass-nav py-3 shadow-[0_2px_28px_rgba(0,0,0,0.08)]'
+          : 'bg-bg/70 backdrop-blur-md py-4 border-b border-line/40'
       }`}
     >
-      {/* Animated top border glow */}
-      <div className="absolute top-0 inset-x-0 h-[1px] overflow-hidden">
-        <div
-          className={`h-full transition-all duration-700 ${
-            scrolled
-              ? 'bg-gradient-to-r from-transparent via-volt/60 to-transparent w-full'
-              : 'w-0'
-          }`}
-        />
-      </div>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-
-          {/* Logo & Wordmark — always go to homepage */}
+        <div className="flex items-center justify-between gap-3">
+          {/* Logo & Wordmark */}
           <Link
             href="/"
-            className="flex items-center gap-3 group focus:outline-none rounded-lg p-1"
+            className="flex items-center gap-2.5 group focus:outline-none rounded-lg p-1 flex-shrink-0"
             aria-label="Autoniex Home"
           >
-            <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-line bg-surface flex items-center justify-center shadow-neon group-hover:scale-110 group-hover:shadow-[0_0_20px_rgba(198,245,46,0.5)] transition-all duration-300">
+            <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden border border-line bg-surface flex items-center justify-center shadow-neon group-hover:scale-105 transition-all duration-300">
               <Image
                 src="/logo.webp"
                 alt="Autoniex Logo"
@@ -167,12 +176,12 @@ export default function Navbar() {
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-display font-bold text-xl tracking-wider text-text flex items-center gap-2">
+              <span className="font-display font-bold text-lg sm:text-xl tracking-wider text-text flex items-center gap-1.5 leading-none">
                 AUTONIEX
-                <Zap className="w-3.5 h-3.5 text-volt fill-volt animate-pulse" />
+                <Zap className="w-3.5 h-3.5 text-volt fill-volt" />
               </span>
-              <span className="text-[10px] tracking-widest text-text-muted uppercase font-semibold">
-                AI &amp; Automation Studio
+              <span className="text-[9px] sm:text-[10px] tracking-widest text-text-muted uppercase font-semibold mt-0.5">
+                AI Automation Agency
               </span>
             </div>
           </Link>
@@ -180,11 +189,10 @@ export default function Navbar() {
           {/* Desktop Nav Links */}
           <nav
             ref={navRef}
-            className="hidden md:flex items-center gap-1 relative"
+            className="hidden lg:flex items-center gap-0.5 relative"
             aria-label="Main Navigation"
             onMouseLeave={handleMouseLeave}
           >
-            {/* Sliding pill indicator */}
             <span
               className="absolute top-0 bottom-0 rounded-full bg-volt/10 border border-volt/20 pointer-events-none transition-all duration-200"
               style={{
@@ -194,7 +202,7 @@ export default function Navbar() {
               }}
             />
 
-            {/* Solutions Dropdown Menu */}
+            {/* Services Dropdown Menu */}
             <div
               className="relative"
               onMouseEnter={(e) => {
@@ -216,7 +224,7 @@ export default function Navbar() {
                     router.push('/#services');
                   }
                 }}
-                className="relative text-sm font-semibold text-text-muted hover:text-volt transition-colors duration-200 px-4 py-2 rounded-full z-10 inline-flex items-center gap-1.5 focus:outline-none"
+                className="relative text-sm font-semibold text-text-muted hover:text-volt transition-colors duration-200 px-3 py-2 rounded-full z-10 inline-flex items-center gap-1 focus:outline-none"
               >
                 <span>Services</span>
                 <ChevronDown
@@ -226,16 +234,15 @@ export default function Navbar() {
                 />
               </button>
 
-              {/* Flyout Dropdown */}
               {servicesDropdown && (
                 <div
-                  className="absolute top-full left-0 mt-2 w-80 rounded-2xl bg-surface/95 backdrop-blur-xl border border-line p-3 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-200"
+                  className="absolute top-full left-0 mt-2 w-[23rem] rounded-2xl bg-surface backdrop-blur-xl border border-line p-3 shadow-2xl z-50"
                   onMouseEnter={handleDropdownEnter}
                   onMouseLeave={handleDropdownLeave}
                 >
                   <div className="text-[10px] uppercase font-bold tracking-widest text-text-muted px-3 py-1.5 border-b border-line mb-2 flex items-center justify-between">
-                    <span>Dedicated Architectures</span>
-                    <span className="text-volt font-mono">3 LIVE</span>
+                    <span>Core Services</span>
+                    <span className="text-volt font-mono">4 LIVE</span>
                   </div>
                   <div className="space-y-1">
                     {solutions.map((item) => {
@@ -247,15 +254,17 @@ export default function Navbar() {
                           onClick={() => setServicesDropdown(false)}
                           className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-volt/10 transition-colors group"
                         >
-                          <div className={`p-2 rounded-lg bg-bg border border-line mt-0.5 group-hover:border-volt/40 transition-colors ${item.color}`}>
+                          <div
+                            className={`p-2 rounded-lg bg-bg border border-line mt-0.5 group-hover:border-volt/40 transition-colors ${item.color}`}
+                          >
                             <Icon className="w-4 h-4" />
                           </div>
-                          <div className="flex-1">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold text-text group-hover:text-volt transition-colors">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-text group-hover:text-volt transition-colors whitespace-nowrap">
                                 {item.title}
                               </span>
-                              <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-volt/10 text-volt border border-volt/30">
+                              <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-volt/10 text-volt border border-volt/30 flex-shrink-0">
                                 {item.badge}
                               </span>
                             </div>
@@ -276,7 +285,7 @@ export default function Navbar() {
                       }}
                       className="text-[11px] font-bold text-volt hover:underline flex items-center justify-between"
                     >
-                      <span>View All Capabilities on Home</span>
+                      <span>View All 4 Services</span>
                       <ArrowRight className="w-3 h-3" />
                     </a>
                   </div>
@@ -290,68 +299,96 @@ export default function Navbar() {
                 href={isHome ? link.href : '/' + link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
                 onMouseEnter={handleMouseEnter}
-                className="relative text-sm font-semibold text-text-muted hover:text-volt transition-colors duration-200 px-4 py-2 rounded-full z-10"
+                className="relative text-sm font-semibold text-text-muted hover:text-volt transition-colors duration-200 px-3 py-2 rounded-full z-10 whitespace-nowrap"
               >
                 {link.label}
               </a>
             ))}
 
-            {/* About page link in desktop nav */}
+            <Link
+              href="/case-studies/"
+              onMouseEnter={handleMouseEnter}
+              className="relative text-sm font-semibold text-text-muted hover:text-volt transition-colors duration-200 px-3 py-2 rounded-full z-10 whitespace-nowrap"
+            >
+              Cases
+            </Link>
+
             <Link
               href="/p/about/"
               onMouseEnter={handleMouseEnter}
-              className="relative text-sm font-semibold text-text-muted hover:text-volt transition-colors duration-200 px-4 py-2 rounded-full z-10"
+              className="relative text-sm font-semibold text-text-muted hover:text-volt transition-colors duration-200 px-3 py-2 rounded-full z-10 whitespace-nowrap"
             >
               About
             </Link>
           </nav>
 
-          {/* Right Actions */}
-          <div className="hidden md:flex items-center gap-3">
-            {/* Dark/Light Mode Toggle */}
+          {/* Right Actions (Desktop) */}
+          <div className="hidden lg:flex items-center gap-2.5 flex-shrink-0">
+            <a
+              href={PHONE_HREF}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-text hover:text-volt transition-colors whitespace-nowrap px-2.5 py-1.5 rounded-full border border-line bg-surface/80"
+              aria-label={`Call ${phoneDisplay}`}
+            >
+              <Phone className="w-3.5 h-3.5 text-volt flex-shrink-0" />
+              <span>{phoneDisplay}</span>
+            </a>
+
             <button
               type="button"
               onClick={toggleTheme}
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              className="relative w-10 h-10 rounded-xl border border-line bg-surface hover:border-volt/60 hover:bg-volt/5 text-text-muted hover:text-volt flex items-center justify-center transition-all duration-200 group overflow-hidden"
+              className="relative w-9 h-9 rounded-xl border border-line bg-surface hover:border-volt/60 hover:bg-volt/5 text-text-muted hover:text-volt flex items-center justify-center transition-all duration-200"
               aria-label="Toggle Dark/Light Mode"
             >
-              <span className={`absolute transition-all duration-300 ${theme === 'dark' ? 'opacity-100 rotate-0' : 'opacity-0 rotate-90'}`}>
-                <Moon className="w-4.5 h-4.5" />
-              </span>
-              <span className={`absolute transition-all duration-300 ${theme === 'light' ? 'opacity-100 rotate-0' : 'opacity-0 -rotate-90'}`}>
-                <Sun className="w-4.5 h-4.5 text-amber-400" />
-              </span>
+              {theme === 'dark' ? (
+                <Moon className="w-4 h-4" />
+              ) : (
+                <Sun className="w-4 h-4 text-cyber-orange" />
+              )}
             </button>
 
-            {/* CTA */}
-            <a
-              href={isHome ? '#contact' : '/#contact'}
-              onClick={(e) => handleNavClick(e, '#contact')}
-              className="inline-flex items-center gap-2 bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider px-5 py-2.5 rounded-full shadow-neon hover:bg-volt-hover hover:scale-105 hover:shadow-[0_0_24px_rgba(198,245,46,0.6)] active:scale-100 transition-all duration-200"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Build With Us
-            </a>
+            {hasBooking ? (
+              <a
+                href={settings.calendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 bg-volt text-volt-ink font-display font-bold text-[11px] uppercase tracking-wider px-4 py-2.5 rounded-full shadow-neon hover:bg-volt-hover transition-all whitespace-nowrap"
+              >
+                <span>Schedule Call</span>
+              </a>
+            ) : (
+              <a
+                href={isHome ? '#contact' : '/#contact'}
+                onClick={(e) => handleNavClick(e, '#contact')}
+                className="inline-flex items-center gap-1.5 bg-volt text-volt-ink font-display font-bold text-[11px] uppercase tracking-wider px-4 py-2.5 rounded-full shadow-neon hover:bg-volt-hover transition-all whitespace-nowrap"
+              >
+                <span>Send Your Brief</span>
+              </a>
+            )}
           </div>
 
-          {/* Mobile: theme + menu */}
-          <div className="md:hidden flex items-center gap-2">
+          {/* Mobile / Tablet: theme + menu */}
+          <div className="lg:hidden flex items-center gap-2">
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-xl border border-line text-text-muted hover:text-volt hover:border-volt transition-colors"
-              aria-label="Toggle Theme"
+              className="p-2 rounded-xl border border-line bg-surface text-text-muted hover:text-volt hover:border-volt transition-colors"
+              aria-label="Toggle Dark/Light Mode"
             >
-              {theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5 text-amber-400" />}
+              {theme === 'dark' ? (
+                <Moon className="w-5 h-5" />
+              ) : (
+                <Sun className="w-5 h-5 text-cyber-orange" />
+              )}
             </button>
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2 rounded-xl border border-line text-text hover:text-volt hover:border-volt transition-colors focus:outline-none"
+              className="p-2 rounded-xl border border-line bg-surface text-text hover:text-volt hover:border-volt transition-colors focus:outline-none"
               aria-label="Toggle Navigation Menu"
+              aria-expanded={mobileOpen}
             >
-              {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -359,14 +396,14 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-          mobileOpen ? 'max-h-[38rem] opacity-100' : 'max-h-0 opacity-0'
+        className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+          mobileOpen ? 'max-h-[48rem] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
-        <div className="glass-panel border-t border-line py-5 px-6 shadow-2xl flex flex-col gap-4 mt-2 mx-2 rounded-2xl">
+        <div className="glass-panel border-t border-line py-5 px-5 shadow-2xl flex flex-col gap-4 mt-2 mx-3 rounded-2xl max-h-[82vh] overflow-y-auto">
           <div className="text-[10px] uppercase font-bold tracking-widest text-text-muted border-b border-line pb-2 flex items-center justify-between">
-            <span>Specialized Architectures</span>
-            <span className="text-volt font-mono">3 PAGES</span>
+            <span>Core Services</span>
+            <span className="text-volt font-mono">4 LIVE</span>
           </div>
 
           <div className="grid grid-cols-1 gap-1">
@@ -375,10 +412,10 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="text-xs font-bold text-text hover:text-volt py-2 px-3 rounded-lg hover:bg-volt/5 flex items-center justify-between"
+                className="text-xs font-bold text-text hover:text-volt py-2 px-3 rounded-lg hover:bg-volt/5 flex items-center justify-between gap-2"
               >
-                <span>{item.title}</span>
-                <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-volt/10 text-volt">
+                <span className="truncate">{item.title}</span>
+                <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-volt/10 text-volt flex-shrink-0">
                   {item.badge}
                 </span>
               </Link>
@@ -386,34 +423,62 @@ export default function Navbar() {
           </div>
 
           <nav className="flex flex-col gap-1 border-t border-line pt-3">
-            {navLinks.map((link, i) => (
+            {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={isHome ? link.href : '/' + link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="text-base font-semibold text-text hover:text-volt hover:bg-volt/5 py-2.5 px-4 rounded-xl flex items-center justify-between transition-all duration-150"
-                style={{ animationDelay: `${i * 50}ms` }}
+                className="text-sm font-semibold text-text hover:text-volt hover:bg-volt/5 py-2.5 px-3 rounded-xl flex items-center justify-between transition-all"
               >
                 <span>{link.label}</span>
-                <span className="text-xs text-volt opacity-60">→</span>
+                <span className="text-xs text-volt">→</span>
               </a>
             ))}
             <Link
+              href="/case-studies/"
+              onClick={() => setMobileOpen(false)}
+              className="text-sm font-semibold text-text hover:text-volt hover:bg-volt/5 py-2.5 px-3 rounded-xl flex items-center justify-between transition-all"
+            >
+              <span>Case Studies</span>
+              <span className="text-xs text-volt">→</span>
+            </Link>
+            <Link
               href="/p/about/"
               onClick={() => setMobileOpen(false)}
-              className="text-base font-semibold text-text hover:text-volt hover:bg-volt/5 py-2.5 px-4 rounded-xl flex items-center justify-between transition-all duration-150"
+              className="text-sm font-semibold text-text hover:text-volt hover:bg-volt/5 py-2.5 px-3 rounded-xl flex items-center justify-between transition-all"
             >
               <span>About</span>
-              <span className="text-xs text-volt opacity-60">→</span>
+              <span className="text-xs text-volt">→</span>
             </Link>
           </nav>
+
           <a
-            href={isHome ? '#contact' : '/#contact'}
-            onClick={(e) => handleNavClick(e, '#contact')}
-            className="w-full text-center bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider py-3.5 rounded-full shadow-neon"
+            href={PHONE_HREF}
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl border border-line bg-bg text-sm font-bold text-text hover:text-volt transition-colors"
           >
-            Build With Us
+            <Phone className="w-4 h-4 text-volt" />
+            <span>{phoneDisplay}</span>
           </a>
+
+          {hasBooking ? (
+            <a
+              href={settings.calendlyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="w-full text-center bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider py-3.5 rounded-full shadow-neon"
+            >
+              Schedule Scoping Call
+            </a>
+          ) : (
+            <a
+              href={isHome ? '#contact' : '/#contact'}
+              onClick={(e) => handleNavClick(e, '#contact')}
+              className="w-full text-center bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider py-3.5 rounded-full shadow-neon"
+            >
+              Send Your Brief
+            </a>
+          )}
         </div>
       </div>
     </header>

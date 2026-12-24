@@ -2,27 +2,25 @@ import React from 'react';
 
 export default function Ticker() {
   const items = [
-    'AI AGENTS & AUTOPILOTS',
-    'NEXT.JS WEB APPLICATIONS',
-    'WORKFLOW AUTOMATION',
-    'B2B GROWTH ENGINES',
-    '78% SUPPORT DEFLECTION',
-    'ZERO MANUAL LEAD LAG',
-    'NORTH AMERICA & UK COMPLIANT',
-    'CUSTOM RAG ARCHITECTURES',
-    'HIGH-CONVERTING FUNNELS'
+    'HOME-SERVICE AI AUTOMATION',
+    'AI VOICE RECEPTIONISTS (24/7)',
+    'HOT / WARM / COLD LEAD SCORING',
+    '80%+ SUPPORT DEFLECTION',
+    'FIXED PRICE · 2–4 WEEKS',
+    'USA · UK · CANADA',
+    'APPOINTMENT BOOKING AGENTS',
+    'AUTOMATED FOLLOW-UP SEQUENCES',
   ];
 
   return (
-    <div className="relative w-full overflow-hidden border-y border-line bg-bg-soft/80 py-4 backdrop-blur-md z-20">
-      <div className="flex w-max animate-marquee">
-        {/* Double the list for infinite seamless looping */}
+    <div className="relative w-full overflow-hidden border-y border-line bg-bg-soft/80 py-3.5 backdrop-blur-md z-20">
+      <div className="flex w-max animate-marquee" style={{ animationDuration: '48s' }}>
         {[...items, ...items].map((item, idx) => (
-          <div key={idx} className="flex items-center whitespace-nowrap px-6">
-            <span className="font-display font-semibold text-xs sm:text-sm tracking-wider uppercase text-text-muted hover:text-text transition-colors">
+          <div key={idx} className="flex items-center whitespace-nowrap px-5">
+            <span className="font-display font-semibold text-[11px] sm:text-xs tracking-wider uppercase text-text-muted">
               {item}
             </span>
-            <span className="mx-6 text-volt font-black text-sm">✦</span>
+            <span className="mx-5 w-1.5 h-1.5 rounded-full bg-volt/70 flex-shrink-0" aria-hidden="true" />
           </div>
         ))}
       </div>

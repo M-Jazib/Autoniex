@@ -14,6 +14,11 @@ export interface PortfolioItem {
   client?: string;
   metrics?: string;
   liveUrl?: string;
+  problem?: string;
+  solution?: string;
+  result?: string;
+  isTemplate?: boolean;
+  visualKey?: string;
 }
 
 export interface ServiceItem {
@@ -23,6 +28,7 @@ export interface ServiceItem {
   desc: string;
   items: string[];
   icon: 'cpu' | 'bot' | 'layout' | 'rocket';
+  href?: string;
 }
 
 export interface EngagementPlan {
@@ -32,6 +38,8 @@ export interface EngagementPlan {
   features: string[];
   popular?: boolean;
   ctaText: string;
+  priceRange?: string;
+  priceNote?: string;
 }
 
 export interface FaqItem {

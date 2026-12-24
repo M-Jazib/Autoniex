@@ -25,7 +25,7 @@ export default function FAQ() {
             Frequently Answered Questions
           </h2>
           <p className="text-base text-text-muted">
-            Everything ambitious founders and operations executives ask before we initiate architecture and sprint planning.
+            Straight answers to what home-service business owners ask before we build.
           </p>
         </div>
 

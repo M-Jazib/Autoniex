@@ -7,45 +7,45 @@ export default function Process() {
       num: '01',
       title: 'Discover & Scope',
       timeline: 'Week 1',
-      desc: 'A collaborative working session to audit your workflows, identify high-ROI friction points, and deliver a fixed-scope technical blueprint with zero surprise billing.',
+      desc: 'We review your calls, leads, and everyday admin to spot where jobs slip through the cracks — and send you a clear fixed price in writing.',
       icon: Search,
     },
     {
       num: '02',
-      title: 'Architecture & Design',
+      title: 'Design & Scripts',
       timeline: 'Week 2',
-      desc: 'We map out custom LLM prompt chains, data schemas, API integration hooks, and high-fidelity UI wireframes for your review and approval before writing code.',
+      desc: 'We map out call scripts, HOT / WARM / COLD lead rules, booking flows, and app connections for your approval before we launch anything.',
       icon: Compass,
     },
     {
       num: '03',
-      title: 'Sprint Build & Testing',
+      title: 'Build & Test',
       timeline: 'Weeks 3–4',
-      desc: 'We construct, integrate, and stress-test your system in transparent weekly agile sprints. You receive live working Loom video updates every Friday.',
+      desc: 'We build and test your system end-to-end with real edge cases like emergency calls and quiet estimates. You get a short demo video every Friday.',
       icon: Cpu,
     },
     {
       num: '04',
-      title: 'Deployment & Scale',
-      timeline: 'Ongoing',
-      desc: 'Live production rollout, complete source code handover, staff training, and ongoing monthly proactive monitoring to ensure 99.9% uptime as you grow.',
+      title: 'Go Live & Handover',
+      timeline: 'After Launch',
+      desc: 'We launch your system, hand over full ownership and short training videos, and back every build with 30 days of free support.',
       icon: TrendingUp,
     },
   ];
 
   return (
-    <section id="process" className="py-24 relative overflow-hidden">
+    <section id="process" className="py-20 sm:py-24 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="max-w-3xl mb-16">
+        <div className="max-w-3xl mb-14">
           <div className="inline-flex items-center gap-2 text-volt font-display font-bold text-xs uppercase tracking-widest mb-3">
-            <span>03 · Methodology</span>
+            <span>03 · How It Works</span>
             <div className="w-12 h-0.5 bg-volt/50" />
           </div>
           <h2 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-text leading-tight mb-4">
-            From Scoping Call to Live Production
+            From First Brief to Live System in 2–4 Weeks
           </h2>
           <p className="text-base sm:text-lg text-text-muted leading-relaxed">
-            A battle-tested, high-velocity engineering sprint cycle. You always know what is being built, what is shipping next, and exactly what it costs.
+            A simple, predictable process. You always know what is being built, when it goes live, and exactly what it costs.
           </p>
         </div>
 
@@ -59,7 +59,7 @@ export default function Process() {
                 className="relative rounded-2xl bg-surface border border-line hover:border-volt/50 p-6 flex flex-col justify-between shadow-card hover:-translate-y-1 transition-all duration-300 group"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center justify-between mb-5">
                     <span className="font-display font-extrabold text-3xl text-text-faint/40 group-hover:text-volt transition-colors">
                       {st.num}
                     </span>
@@ -76,9 +76,9 @@ export default function Process() {
                   </p>
                 </div>
 
-                <div className="pt-6 mt-6 border-t border-line/60 flex items-center gap-2 text-xs font-bold text-text-faint group-hover:text-text transition-colors">
-                  <Icon className="w-4 h-4 text-volt" />
-                  <span>Verified Sprint Milestone</span>
+                <div className="pt-5 mt-5 border-t border-line/60 flex items-center gap-2 text-xs font-bold text-text-faint group-hover:text-text transition-colors">
+                  <Icon className="w-4 h-4 text-volt flex-shrink-0" />
+                  <span>Weekly Friday Demo</span>
                 </div>
               </div>
             );

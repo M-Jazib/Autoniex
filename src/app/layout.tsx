@@ -22,72 +22,29 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://autoniex.com'),
-  title: 'Autoniex — AI Automation Agency | n8n Workflows | AI Agents | Web Development',
+  title: 'Autoniex — AI Automation for Home-Service Businesses | USA, UK & Canada',
   description:
-    'Autoniex is a top-rated AI automation agency. We build n8n workflow automations, custom AI agents, AI voice bots, and high-performance Next.js websites. Fixed price, 2–4 week delivery, 100% code ownership. Serving businesses in USA, UK, Canada & worldwide.',
+    'AI receptionists, booking agents, lead qualification & follow-up systems for HVAC, plumbing, electrical, roofing, cleaning & home-service businesses in the USA, UK & Canada. Fixed price, ships in 2–4 weeks, you own everything.',
   keywords: [
     'Autoniex',
-    // Agency / brand
-    'AI automation agency',
-    'AI agency',
-    'automation agency',
-    'AI development agency',
-    'AI consulting agency',
-    'AI solutions agency',
-    // n8n specific
-    'n8n automation agency',
+    'AI automation for home-service businesses',
+    'AI receptionist for HVAC',
+    'AI receptionist for plumbing',
+    'AI automation agency USA UK Canada',
     'n8n workflow automation',
-    'hire n8n developer',
-    'n8n expert',
-    'n8n vs zapier',
-    'n8n freelancer',
-    'n8n consultant',
-    // AI Agents
-    'custom AI agents',
-    'AI agents for business',
-    'build AI agents',
-    'autonomous AI agents',
-    'AI agent development',
-    'AI agent builder',
-    'AI voice agent',
-    'AI phone agent',
-    'AI receptionist',
-    'AI customer service agent',
-    'AI SDR agent',
-    // Chatbots
-    'AI chatbot for business',
-    'custom AI chatbot',
-    'AI support bot',
-    'business chatbot',
-    // Workflow automation
-    'workflow automation',
-    'business process automation',
-    'workflow automation consultant',
-    'automated lead generation',
-    'CRM automation',
-    'email automation',
-    // RAG / LLM
-    'LangChain development',
-    'RAG pipeline development',
-    'LLM integration',
-    'OpenAI integration',
-    // Web dev
-    'Next.js web development agency',
-    'Next.js developer',
-    'React web development',
-    'high converting landing page',
-    // Location
-    'AI automation agency USA',
-    'automation agency UK',
-    'AI agency Canada',
-    'software house',
-    // Trending 2024-2025
-    'agentic AI',
-    'AI agent workflow',
-    'multi agent system',
-    'AI powered automation',
-    'no code automation agency',
-    'intelligent automation',
+    'AI voice agents',
+    'ElevenLabs voice AI',
+    'AI appointment booking agent',
+    'AI lead qualification agent',
+    'HOT WARM COLD lead scoring',
+    'HubSpot automation',
+    'Google Sheets automation',
+    'after-hours call answering AI',
+    'roofing lead follow-up automation',
+    'cleaning business booking AI',
+    'ServiceTitan AI automation',
+    'Jobber automation',
+    'Housecall Pro automation',
   ],
   authors: [{ name: 'Autoniex', url: 'https://autoniex.com' }],
   creator: 'Autoniex',
@@ -103,31 +60,31 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: 'https://autoniex.com',
+    canonical: 'https://autoniex.com/',
   },
   openGraph: {
-    title: 'Autoniex — AI Automation Agency | n8n Workflows | AI Agents',
+    title: 'Autoniex — AI Automation for Home-Service Businesses | USA, UK & Canada',
     description:
-      'We build AI agents, n8n workflow automations, and fast Next.js websites for businesses ready to scale. Fixed price. Ships in weeks. You own everything.',
-    url: 'https://autoniex.com',
+      'AI receptionists, booking agents & follow-up systems for HVAC, plumbing, roofing, cleaning & home-service businesses. Fixed price, ships in 2–4 weeks, you own everything.',
+    url: 'https://autoniex.com/',
     siteName: 'Autoniex',
     locale: 'en_US',
     type: 'website',
     images: [
       {
-        url: 'https://autoniex.com/images/nova-crm.webp',
-        width: 1200,
-        height: 630,
-        alt: 'Autoniex — AI Automation Agency & AI Agents',
+        url: 'https://autoniex.com/logo.webp',
+        width: 512,
+        height: 512,
+        alt: 'Autoniex — AI Automation for Home-Service Businesses',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Autoniex — AI Automation Agency | n8n & AI Agents',
+    title: 'Autoniex — AI Automation for Home-Service Businesses',
     description:
-      'AI agents, n8n workflow automations, and fast Next.js websites. Fixed price, ships in weeks.',
-    images: ['https://autoniex.com/images/nova-crm.webp'],
+      'AI receptionists, booking agents & follow-up systems for HVAC, plumbing, roofing & cleaning businesses. Fixed price, 2–4 weeks.',
+    images: ['https://autoniex.com/logo.webp'],
   },
   icons: {
     icon: '/logo.webp',
@@ -216,58 +173,43 @@ export default function RootLayout({
                 {
                   '@type': 'WebSite',
                   '@id': 'https://autoniex.com/#website',
-                  url: 'https://autoniex.com',
+                  url: 'https://autoniex.com/',
                   name: 'Autoniex',
                   description:
-                    'Top-rated AI automation agency building n8n workflows, AI agents, AI voice bots, and Next.js websites for businesses worldwide.',
+                    'AI automation agency for home-service businesses in the USA, UK, and Canada. AI voice receptionists, booking agents, follow-ups, and fast websites.',
                   publisher: {
                     '@id': 'https://autoniex.com/#organization',
                   },
-                  potentialAction: {
-                    '@type': 'SearchAction',
-                    target: {
-                      '@type': 'EntryPoint',
-                      urlTemplate: 'https://autoniex.com/?q={search_term_string}',
-                    },
-                    'query-input': 'required name=search_term_string',
-                  },
                 },
                 {
-                  '@type': ['ProfessionalService', 'SoftwareApplication'],
+                  '@type': 'ProfessionalService',
                   '@id': 'https://autoniex.com/#organization',
                   name: 'Autoniex',
                   alternateName: ['Autoniex AI Agency', 'Autoniex Automation'],
-                  url: 'https://autoniex.com',
+                  url: 'https://autoniex.com/',
                   logo: 'https://autoniex.com/logo.webp',
-                  image: 'https://autoniex.com/images/nova-crm.webp',
+                  image: 'https://autoniex.com/logo.webp',
                   description:
-                    'Autoniex is a premier AI automation agency specializing in n8n workflow automation, custom AI agents, AI voice bots, agentic systems, and high-performance Next.js web development. We serve businesses in USA, UK, Canada, UAE and Australia.',
+                    'Autoniex is a remote-first AI automation agency for home-service businesses (HVAC, plumbing, electrical, pest control, landscaping, roofing, cleaning, garage door, remodeling, locksmith) in the USA, UK, and Canada.',
                   email: 'info@autoniex.com',
                   telephone: '+1 (415) 890-5214',
-                  priceRange: '$$$$',
-                  knowsAbout: [
-                    'AI Agents', 'n8n Automation', 'Workflow Automation', 'AI Voice Agents',
-                    'LangChain', 'RAG Pipelines', 'OpenAI', 'Next.js', 'Business Process Automation',
-                    'Agentic AI', 'CRM Automation', 'Lead Generation Automation',
-                  ],
+                  priceRange: '$2,000 - $30,000',
                   areaServed: [
                     { '@type': 'Country', name: 'United States' },
                     { '@type': 'Country', name: 'United Kingdom' },
                     { '@type': 'Country', name: 'Canada' },
-                    { '@type': 'Country', name: 'United Arab Emirates' },
-                    { '@type': 'Country', name: 'Australia' },
                   ],
                   hasOfferCatalog: {
                     '@type': 'OfferCatalog',
-                    name: 'Autoniex AI & Automation Services',
+                    name: 'Autoniex Home-Service AI & Automation Services',
                     itemListElement: [
                       {
                         '@type': 'Offer',
                         itemOffered: {
                           '@type': 'Service',
-                          name: 'n8n Workflow Automation Agency',
+                          name: 'Automation Systems (n8n Workflows)',
                           description:
-                            'End-to-end autonomous business workflows. Connect CRM, databases, email, and APIs into a unified 24/7 automation engine with n8n.',
+                            'No more manual follow-up, invoicing, or copy-paste between apps.',
                           url: 'https://autoniex.com/p/n8n-automation/',
                         },
                       },
@@ -275,9 +217,9 @@ export default function RootLayout({
                         '@type': 'Offer',
                         itemOffered: {
                           '@type': 'Service',
-                          name: 'Custom AI Agents & Voice Bots',
+                          name: 'Custom AI Agents & Voice Receptionists',
                           description:
-                            'Domain-specific LLM agents, AI voice receptionists, customer support deflection bots, and autonomous SDR agents.',
+                            'Your AI receptionist answers every call, books jobs, and qualifies leads 24/7 — even after hours. 80%+ support deflection (of routine support tickets handled automatically).',
                           url: 'https://autoniex.com/p/ai-agents/',
                         },
                       },
@@ -285,10 +227,18 @@ export default function RootLayout({
                         '@type': 'Offer',
                         itemOffered: {
                           '@type': 'Service',
-                          name: 'High-Performance Next.js Web Development',
-                          description:
-                            'Sub-second custom Next.js web applications, headless e-commerce, and high-converting landing pages.',
+                          name: 'High-Performance Websites',
+                          description: 'Fast websites that turn visitors into booked jobs.',
                           url: 'https://autoniex.com/p/web-development/',
+                        },
+                      },
+                      {
+                        '@type': 'Offer',
+                        itemOffered: {
+                          '@type': 'Service',
+                          name: 'Growth & Marketing Engines',
+                          description: 'Follow-up and outreach that brings old leads back.',
+                          url: 'https://autoniex.com/p/growth-marketing/',
                         },
                       },
                     ],
@@ -300,18 +250,18 @@ export default function RootLayout({
                   mainEntity: [
                     {
                       '@type': 'Question',
-                      name: 'Why n8n instead of Zapier or Make?',
+                      name: 'What happens when a customer calls after hours or for an emergency job?',
                       acceptedAnswer: {
                         '@type': 'Answer',
-                        text: 'n8n runs on your own server with no per-execution fees. Zapier and Make charge per task — n8n costs $10–20/month for hosting, with unlimited workflow runs and full data privacy.',
+                        text: 'Your AI voice receptionist answers 24/7, checks urgency, books routine visits on your calendar, and alerts your on-call tech for emergencies.',
                       },
                     },
                     {
                       '@type': 'Question',
-                      name: 'How long does an automation or AI agent project take?',
+                      name: 'How long does a project actually take?',
                       acceptedAnswer: {
                         '@type': 'Answer',
-                        text: 'Most n8n automations and AI agents ship in 2–4 weeks. Full Next.js websites take 3–5 weeks. You get a fixed timeline before we start and a working demo every Friday.',
+                        text: 'Most projects ship in 2–4 weeks with a fixed price in writing and weekly Friday demos.',
                       },
                     },
                     {
@@ -319,15 +269,15 @@ export default function RootLayout({
                       name: 'Do we keep ownership of everything you build?',
                       acceptedAnswer: {
                         '@type': 'Answer',
-                        text: 'Yes — 100%. All code, workflows, prompts, and databases are transferred to you at project completion. No licensing fees or ongoing dependencies on Autoniex.',
+                        text: 'Yes — 100%. All code, workflows, prompts, and credentials are transferred to you at project completion.',
                       },
                     },
                     {
                       '@type': 'Question',
-                      name: 'What does it cost to run these systems monthly?',
+                      name: 'Why n8n instead of Zapier or Make?',
                       acceptedAnswer: {
                         '@type': 'Answer',
-                        text: 'Usually $15–$80/month total — a VPS for n8n ($10–20) plus AI token usage (OpenAI, Groq). We build with token caching to keep costs low and predictable.',
+                        text: 'n8n runs on your own server with no per-execution fees. Most clients pay $10–$20/month for hosting with unlimited workflow runs.',
                       },
                     },
                   ],

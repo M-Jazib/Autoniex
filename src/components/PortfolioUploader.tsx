@@ -257,7 +257,7 @@ export default function PortfolioUploader({ isOpen, onClose, onAddProject }: Por
             </label>
             <textarea
               rows={3}
-              placeholder="Lead capture & qualification&#10;Instant SMS & WhatsApp followups&#10;Live analytics dashboard"
+              placeholder="Lead capture & qualification&#10;Instant SMS & WhatsApp follow-ups&#10;Live analytics dashboard"
               value={builtText}
               onChange={(e) => setBuiltText(e.target.value)}
               className="w-full bg-bg border border-line rounded-xl px-4 py-3 text-sm text-text focus:outline-none focus:border-volt resize-none"

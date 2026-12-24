@@ -162,5 +162,5 @@ html.light-mode textarea::placeholder {
   to { width: 100%; }
 }
 .progress-animate {
-  animation: progress-fill 3s linear forwards;
+  animation: progress-fill 6s linear forwards;
 }
