@@ -11,7 +11,6 @@ import {
   Edit3,
   Check,
   Save,
-  RefreshCw,
   Eye,
   FileText,
   Briefcase,
@@ -19,15 +18,44 @@ import {
   Layout,
   Settings,
   Video,
-  Upload,
   ExternalLink,
-  ChevronRight,
-  Shield,
   Layers,
   Sparkles,
+  Star,
+  MessageSquareQuote,
+  Sun,
+  Moon,
+  Calendar,
 } from 'lucide-react';
 import { useSiteContent } from '@/context/SiteContext';
-import { PortfolioItem, CustomPage } from '@/types';
+import { useTheme } from '@/context/ThemeContext';
+import { PortfolioItem, CustomPage, TestimonialItem } from '@/types';
+import BrandedProjectVisual from '@/components/BrandedProjectVisual';
+
+const VISUAL_KEY_OPTIONS = [
+  { label: 'Auto / Generic Branded Card', value: '' },
+  { label: 'Gmail → HubSpot CRM Sync', value: 'apex' },
+  { label: 'AI Voice Receptionist (24/7)', value: 'beacon' },
+  { label: 'AI Support Queue (80%+)', value: 'novacart' },
+  { label: 'HOT / WARM / COLD Lead Scoring', value: 'crestview' },
+  { label: 'Follow-Up Recovery', value: 'venturescale' },
+  { label: 'Company Knowledge Base', value: 'meridian' },
+  { label: 'Home-Service Template', value: 'home-service-template' },
+];
+
+function isCustomImage(url?: string): boolean {
+  if (!url) return false;
+  if (url.startsWith('data:image/')) return true;
+  const stockFiles = [
+    '/images/nova-crm.',
+    '/images/sage-agent.',
+    '/images/ledger-bot.',
+    '/images/orbit-marketing.',
+    '/images/pulse-analytics.',
+    '/images/bloom-storefront.',
+  ];
+  return !stockFiles.some((s) => url.includes(s));
+}
 
 export default function AdminPage() {
   const {
@@ -36,6 +64,7 @@ export default function AdminPage() {
     services,
     plans,
     faqs,
+    testimonials,
     customPages,
     settings,
     addProject,
@@ -45,6 +74,9 @@ export default function AdminPage() {
     updateServices,
     updatePlans,
     updateFaqs,
+    addTestimonial,
+    updateTestimonial,
+    deleteTestimonial,
     addCustomPage,
     updateCustomPage,
     deleteCustomPage,
@@ -54,12 +86,14 @@ export default function AdminPage() {
     importDataJSON,
   } = useSiteContent();
 
+  const { theme, toggleTheme } = useTheme();
+
   // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [enteredPin, setEnteredPin] = useState('');
   const [pinError, setPinError] = useState('');
 
-  // Active Tab: 'overview' | 'projects' | 'hero' | 'services' | 'plans' | 'faqs' | 'pages' | 'settings'
+  // Active Tab
   const [activeTab, setActiveTab] = useState<string>('projects');
   const [toastMsg, setToastMsg] = useState('');
 
@@ -67,21 +101,14 @@ export default function AdminPage() {
   const [editingProject, setEditingProject] = useState<PortfolioItem | null>(null);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
 
+  // Edit Testimonial Modal State
+  const [editingTestimonial, setEditingTestimonial] = useState<TestimonialItem | null>(null);
+  const [isTestimonialModalOpen, setIsTestimonialModalOpen] = useState(false);
+
   // Edit Custom Page Modal State
   const [editingPage, setEditingPage] = useState<CustomPage | null>(null);
   const [isPageModalOpen, setIsPageModalOpen] = useState(false);
 
-  // Realistic Preset Images
-  const presetImages = [
-    { label: 'Real CRM Dashboard', path: '/images/nova-crm.jpg' },
-    { label: 'AI Copilot Chat Workstation', path: '/images/sage-agent.jpg' },
-    { label: 'Dark Financial Analytics', path: '/images/pulse-analytics.jpg' },
-    { label: 'Minimalist Storefront UI', path: '/images/bloom-storefront.jpg' },
-    { label: 'Marketing Attribution Funnel', path: '/images/orbit-marketing.jpg' },
-    { label: 'Fintech Automated Ledger', path: '/images/ledger-bot.jpg' },
-  ];
-
-  // Check session storage
   useEffect(() => {
     const sessionAuth = sessionStorage.getItem('autoniex_admin_auth');
     if (sessionAuth === 'true') {
@@ -116,11 +143,15 @@ export default function AdminPage() {
       id: `proj-${Date.now()}`,
       title: '',
       cat: 'automation',
-      image: '/images/nova-crm.jpg',
+      image: '',
+      visualKey: 'apex',
       alt: '',
       blurb: '',
-      built: ['Lead qualification & scoring', 'Automated instant followups', 'Real-time pipeline sync'],
-      stack: ['Next.js', 'OpenAI', 'Python'],
+      problem: '',
+      solution: '',
+      result: '',
+      built: ['Lead qualification & scoring', 'Automated instant follow-ups', 'Real-time pipeline sync'],
+      stack: ['n8n', 'OpenAI', 'Google Calendar'],
       sample: false,
       video: '',
       client: '',
@@ -136,10 +167,10 @@ export default function AdminPage() {
     const exists = portfolio.find((p) => p.id === editingProject.id);
     if (exists) {
       updateProject(editingProject.id, editingProject);
-      showToast('✓ Project updated successfully!');
+      showToast('Project updated successfully.');
     } else {
       addProject(editingProject);
-      showToast('✓ New project added to portfolio!');
+      showToast('New project added to portfolio.');
     }
     setIsProjectModalOpen(false);
   };
@@ -150,6 +181,46 @@ export default function AdminPage() {
       const reader = new FileReader();
       reader.onloadend = () => {
         setEditingProject({ ...editingProject, image: reader.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  // --- Testimonial Modal Handlers ---
+  const handleOpenAddTestimonial = () => {
+    setEditingTestimonial({
+      id: `test-${Date.now()}`,
+      quote: '',
+      name: '',
+      business: '',
+      location: '',
+      rating: 5,
+      avatar: '',
+    });
+    setIsTestimonialModalOpen(true);
+  };
+
+  const handleSaveTestimonial = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTestimonial) return;
+
+    const exists = testimonials.find((t) => t.id === editingTestimonial.id);
+    if (exists) {
+      updateTestimonial(editingTestimonial.id, editingTestimonial);
+      showToast('Testimonial updated.');
+    } else {
+      addTestimonial(editingTestimonial);
+      showToast('New testimonial published to homepage.');
+    }
+    setIsTestimonialModalOpen(false);
+  };
+
+  const handleTestimonialAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && editingTestimonial) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setEditingTestimonial({ ...editingTestimonial, avatar: reader.result as string });
       };
       reader.readAsDataURL(file);
     }
@@ -177,20 +248,31 @@ export default function AdminPage() {
     const exists = customPages.find((p) => p.id === pageToSave.id);
     if (exists) {
       updateCustomPage(pageToSave.id, pageToSave);
-      showToast('✓ Custom page updated successfully!');
+      showToast('Custom page updated successfully.');
     } else {
       addCustomPage(pageToSave);
-      showToast('✓ New custom page created!');
+      showToast('New custom page created.');
     }
     setIsPageModalOpen(false);
   };
 
-  // If Not Authenticated, Show Secure Login Gate
+  // Login Gate
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-bg flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-3xl bg-surface border border-line p-8 sm:p-10 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-40 h-40 bg-volt/10 blur-[60px] pointer-events-none" />
+
+          <div className="flex justify-end mb-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-xl border border-line bg-bg text-text-muted hover:text-volt hover:border-volt transition-colors"
+              aria-label="Toggle Dark/Light Mode"
+            >
+              {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-cyber-orange" />}
+            </button>
+          </div>
 
           <div className="flex flex-col items-center text-center mb-8">
             <div className="w-14 h-14 rounded-2xl bg-surface-2 border border-line flex items-center justify-center text-volt shadow-neon mb-4">
@@ -200,7 +282,7 @@ export default function AdminPage() {
               Autoniex CMS Portal
             </h1>
             <p className="text-xs text-text-muted mt-1.5">
-              Enter your executive access password to manage projects, edit site copy, and customize pages.
+              Enter your admin password to manage projects, testimonials, copy, pricing, and settings.
             </p>
           </div>
 
@@ -212,13 +294,14 @@ export default function AdminPage() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-text-muted mb-1.5">
+              <label htmlFor="admin-pin" className="block text-xs font-bold uppercase tracking-wider text-text-muted mb-1.5">
                 Access Password / PIN
               </label>
               <input
+                id="admin-pin"
                 type="password"
                 required
-                placeholder="Enter password (default: autoniex2026)"
+                placeholder="Enter admin password"
                 value={enteredPin}
                 onChange={(e) => setEnteredPin(e.target.value)}
                 className="w-full bg-bg border border-line rounded-xl px-4 py-3.5 text-sm text-text focus:outline-none focus:border-volt transition-colors text-center font-mono tracking-widest"
@@ -229,7 +312,7 @@ export default function AdminPage() {
               type="submit"
               className="w-full py-4 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider shadow-neon hover:bg-volt-hover transition-colors"
             >
-              Authenticate &amp; Enter CMS
+              Sign In to CMS
             </button>
           </form>
 
@@ -243,46 +326,59 @@ export default function AdminPage() {
     );
   }
 
-  // Authenticated Admin Dashboard UI
+  const navTabs = [
+    { id: 'projects', label: 'Projects & Cases', icon: Briefcase, count: portfolio.length },
+    { id: 'testimonials', label: 'Testimonials', icon: MessageSquareQuote, count: testimonials.length },
+    { id: 'hero', label: 'Hero & Headlines', icon: Sparkles },
+    { id: 'services', label: 'Services', icon: Layers, count: services.length },
+    { id: 'plans', label: 'Pricing Plans', icon: FileText, count: plans.length },
+    { id: 'faqs', label: 'FAQ Manager', icon: HelpCircle, count: faqs.length },
+    { id: 'pages', label: 'Custom Pages', icon: Layout, count: customPages.length },
+    { id: 'settings', label: 'Settings & Backup', icon: Settings },
+  ];
+
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col md:flex-row">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl bg-volt text-volt-ink font-display font-bold text-xs shadow-neon-lg flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4">
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl bg-volt text-volt-ink font-display font-bold text-xs shadow-neon-lg flex items-center gap-2"
+        >
           <Check className="w-4 h-4" />
           <span>{toastMsg}</span>
         </div>
       )}
 
-      {/* Admin Sidebar Navigation */}
-      <aside className="w-full md:w-64 bg-surface border-r border-line p-6 flex flex-col justify-between flex-shrink-0">
+      {/* Admin Sidebar */}
+      <aside className="w-full md:w-64 bg-surface border-b md:border-b-0 md:border-r border-line p-5 md:p-6 flex flex-col justify-between flex-shrink-0">
         <div>
-          {/* Brand header */}
-          <div className="flex items-center gap-3 pb-6 border-b border-line mb-6">
-            <div className="relative w-8 h-8 rounded-lg overflow-hidden border border-line bg-bg">
-              <Image src="/logo.webp" alt="Autoniex" fill className="object-cover" />
+          <div className="flex items-center justify-between gap-3 pb-5 border-b border-line mb-5">
+            <div className="flex items-center gap-3">
+              <div className="relative w-8 h-8 rounded-lg overflow-hidden border border-line bg-bg">
+                <Image src="/logo.webp" alt="Autoniex" fill className="object-cover" />
+              </div>
+              <div>
+                <span className="font-display font-bold text-sm tracking-wider text-text">
+                  AUTONIEX
+                </span>
+                <span className="block text-[10px] text-volt font-bold uppercase tracking-wider">
+                  CMS Dashboard
+                </span>
+              </div>
             </div>
-            <div>
-              <span className="font-display font-bold text-sm tracking-wider text-text">
-                AUTONIEX
-              </span>
-              <span className="block text-[10px] text-volt font-bold uppercase tracking-wider">
-                CMS Dashboard
-              </span>
-            </div>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-xl border border-line bg-bg text-text-muted hover:text-volt hover:border-volt transition-colors"
+              aria-label="Toggle Dark/Light Mode"
+            >
+              {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-cyber-orange" />}
+            </button>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="space-y-1.5">
-            {[
-              { id: 'projects', label: 'Projects & Work', icon: Briefcase, count: portfolio.length },
-              { id: 'hero', label: 'Hero & Headlines', icon: Sparkles },
-              { id: 'services', label: 'Services (4)', icon: Layers, count: services.length },
-              { id: 'plans', label: 'Pricing Plans', icon: FileText, count: plans.length },
-              { id: 'faqs', label: 'FAQ Manager', icon: HelpCircle, count: faqs.length },
-              { id: 'pages', label: 'Custom Pages', icon: Layout, count: customPages.length },
-              { id: 'settings', label: 'Agency Settings', icon: Settings },
-            ].map((tab) => {
+          <nav className="flex md:flex-col gap-1.5 overflow-x-auto pb-2 md:pb-0 no-scrollbar">
+            {navTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
@@ -290,14 +386,14 @@ export default function AdminPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-xs font-bold transition-all ${
+                  className={`flex-shrink-0 md:w-full flex items-center justify-between gap-2 px-3.5 py-2.5 md:py-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                     isActive
                       ? 'bg-volt text-volt-ink shadow-neon font-display'
                       : 'text-text-muted hover:text-text hover:bg-surface-2'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-4 h-4" />
+                  <div className="flex items-center gap-2.5">
+                    <Icon className="w-4 h-4 flex-shrink-0" />
                     <span>{tab.label}</span>
                   </div>
                   {tab.count !== undefined && (
@@ -315,8 +411,7 @@ export default function AdminPage() {
           </nav>
         </div>
 
-        {/* Footer actions */}
-        <div className="pt-6 border-t border-line space-y-2">
+        <div className="hidden md:block pt-6 border-t border-line space-y-2 mt-6">
           <Link
             href="/"
             target="_blank"
@@ -325,6 +420,18 @@ export default function AdminPage() {
             <span className="flex items-center gap-2">
               <Eye className="w-4 h-4" />
               <span>View Live Website</span>
+            </span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </Link>
+
+          <Link
+            href="/case-studies/"
+            target="_blank"
+            className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-semibold text-text-muted hover:text-volt hover:bg-surface-2 transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <Briefcase className="w-4 h-4" />
+              <span>Case Studies Page</span>
             </span>
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
@@ -340,11 +447,24 @@ export default function AdminPage() {
         </div>
       </aside>
 
-      {/* Main Admin Content View */}
-      <main className="flex-1 p-6 sm:p-10 overflow-y-auto max-w-6xl">
-        {/* ============================================================== */}
-        {/* TAB 1: PROJECTS & PORTFOLIO MANAGER */}
-        {/* ============================================================== */}
+      {/* Main Content */}
+      <main className="flex-1 p-5 sm:p-8 lg:p-10 overflow-y-auto max-w-6xl w-full">
+        {/* Local browser storage notice */}
+        <div className="mb-6 p-3.5 rounded-2xl bg-surface border border-line text-xs text-text-muted flex flex-wrap items-center justify-between gap-3">
+          <span>
+            Changes save instantly to <strong className="text-text">this browser&apos;s storage</strong>. Export a JSON backup from Settings before clearing browser data.
+          </span>
+          <div className="flex items-center gap-3 md:hidden">
+            <Link href="/" target="_blank" className="font-bold text-volt hover:underline">
+              View Site
+            </Link>
+            <button type="button" onClick={handleLogout} className="font-bold text-red-400">
+              Logout
+            </button>
+          </div>
+        </div>
+
+        {/* TAB 1: PROJECTS & CASE STUDIES */}
         {activeTab === 'projects' && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-line">
@@ -353,56 +473,68 @@ export default function AdminPage() {
                   Projects &amp; Case Studies
                 </h2>
                 <p className="text-xs sm:text-sm text-text-muted">
-                  Add, edit, or delete portfolio projects. Add YouTube video links to embed video case studies!
+                  Edit portfolio cards, full Problem / Solution / Result narratives, branded visuals, or YouTube video links.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleOpenAddProject}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider shadow-neon hover:bg-volt-hover transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider shadow-neon hover:bg-volt-hover transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add New Project</span>
               </button>
             </div>
 
-            {/* Project Cards List */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {portfolio.map((proj) => (
                 <div
                   key={proj.id}
-                  className="rounded-2xl bg-surface border border-line p-5 flex flex-col justify-between shadow-card hover:border-line-glow transition-all"
+                  className="rounded-2xl bg-surface border border-line p-5 flex flex-col justify-between shadow-card hover:border-volt/50 transition-all"
                 >
                   <div>
-                    <div className="relative aspect-video rounded-xl overflow-hidden bg-bg mb-4 border border-line">
-                      <Image
-                        src={proj.image}
-                        alt={proj.title}
-                        fill
-                        className="object-cover"
-                      />
-                      <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/80 text-[10px] font-bold text-volt uppercase">
-                        {proj.cat}
-                      </span>
+                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-surface-2 mb-4 border border-line">
+                      {isCustomImage(proj.image) ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={proj.image}
+                          alt={proj.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <BrandedProjectVisual
+                          visualKey={proj.visualKey}
+                          title={proj.title}
+                          client={proj.client}
+                          metrics={proj.metrics}
+                          compact
+                        />
+                      )}
                       {proj.video && (
-                        <span className="absolute top-2 right-2 p-1 rounded-full bg-volt text-volt-ink">
+                        <span className="absolute top-2 right-2 p-1 rounded-full bg-volt text-volt-ink shadow">
                           <Video className="w-3.5 h-3.5" />
                         </span>
                       )}
                     </div>
 
-                    <h4 className="font-display font-bold text-lg text-text mb-1">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <span className="px-2 py-0.5 rounded-full bg-volt/10 text-volt text-[10px] font-bold uppercase border border-volt/25">
+                        {proj.cat}
+                      </span>
+                    </div>
+
+                    <h4 className="font-display font-bold text-base sm:text-lg text-text mb-1">
                       {proj.title}
                     </h4>
                     <p className="text-[11px] text-text-faint font-semibold mb-2">
-                      {proj.client || 'Client: Global Enterprise'}
+                      {proj.client || 'No client label'}
                     </p>
-                    <p className="text-xs text-text-muted line-clamp-2 mb-4">
+                    <p className="text-xs text-text-muted line-clamp-2 mb-3">
                       {proj.blurb}
                     </p>
 
                     {proj.video && (
-                      <p className="text-[11px] text-volt flex items-center gap-1 font-mono truncate mb-3">
+                      <p className="text-[11px] text-volt flex items-center gap-1 font-mono truncate mb-2">
                         <Video className="w-3.5 h-3.5 flex-shrink-0" />
                         <span className="truncate">{proj.video}</span>
                       </p>
@@ -442,9 +574,120 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* TAB 2: HERO & HEADLINES EDITOR */}
-        {/* ============================================================== */}
+        {/* TAB 2: TESTIMONIALS MANAGER */}
+        {activeTab === 'testimonials' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-line">
+              <div>
+                <h2 className="font-display font-bold text-2xl text-text">
+                  Client Testimonials
+                </h2>
+                <p className="text-xs sm:text-sm text-text-muted">
+                  Add real client reviews here. When empty, the homepage automatically showcases your top 3 case-study outcomes instead.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenAddTestimonial}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider shadow-neon hover:bg-volt-hover transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Testimonial</span>
+              </button>
+            </div>
+
+            {testimonials.length === 0 ? (
+              <div className="rounded-3xl bg-surface border border-line p-10 text-center space-y-4">
+                <MessageSquareQuote className="w-10 h-10 text-volt mx-auto" />
+                <h3 className="font-display font-bold text-lg text-text">
+                  No client testimonials added yet
+                </h3>
+                <p className="text-xs sm:text-sm text-text-muted max-w-md mx-auto">
+                  The homepage currently displays 3 clean Featured Results cards from your case studies. As soon as you add a real client testimonial, it will switch to &ldquo;What Clients Say&rdquo;.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleOpenAddTestimonial}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-neon"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add First Real Review</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {testimonials.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl bg-surface border border-line p-6 flex flex-col justify-between shadow-card"
+                  >
+                    <div>
+                      <div className="flex items-center gap-1 mb-3">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star
+                            key={n}
+                            className={`w-4 h-4 ${
+                              n <= (item.rating || 5) ? 'text-volt fill-volt' : 'text-line'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <p className="text-xs sm:text-sm text-text leading-relaxed mb-4">
+                        &ldquo;{item.quote}&rdquo;
+                      </p>
+                      <div className="flex items-center gap-3 mb-4">
+                        {item.avatar && (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={item.avatar}
+                            alt={item.name}
+                            className="w-9 h-9 rounded-full object-cover border border-line"
+                          />
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-display font-bold text-sm text-text truncate">
+                            {item.name}
+                          </p>
+                          <p className="text-[11px] text-text-muted truncate">
+                            {[item.business, item.location].filter(Boolean).join(' · ')}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-line flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingTestimonial({ ...item });
+                          setIsTestimonialModalOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-volt hover:underline"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (confirm(`Delete testimonial from "${item.name}"?`)) {
+                            deleteTestimonial(item.id);
+                            showToast('Testimonial deleted.');
+                          }
+                        }}
+                        className="p-2 rounded-lg text-text-faint hover:text-red-400 hover:bg-red-500/10"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 3: HERO & HEADLINES */}
         {activeTab === 'hero' && (
           <div className="space-y-6">
             <div className="pb-6 border-b border-line">
@@ -452,7 +695,7 @@ export default function AdminPage() {
                 Hero Section &amp; Headlines
               </h2>
               <p className="text-xs sm:text-sm text-text-muted">
-                Customize the main banner text, value propositions, and badges shown to USA/UK clients.
+                Customize the top badge, main headline, and value badges shown to USA, UK &amp; Canada home-service owners.
               </p>
             </div>
 
@@ -484,7 +727,7 @@ export default function AdminPage() {
 
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-volt mb-2">
-                    Headline Highlight (Glowing Part)
+                    Headline Highlight (Accent Part)
                   </label>
                   <input
                     type="text"
@@ -497,7 +740,7 @@ export default function AdminPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-text-muted mb-2">
-                  Subheadline / Agency Value Statement
+                  Subheadline
                 </label>
                 <textarea
                   rows={3}
@@ -552,7 +795,7 @@ export default function AdminPage() {
               <div className="pt-4 flex justify-end">
                 <button
                   type="button"
-                  onClick={() => showToast('✓ Hero content saved live!')}
+                  onClick={() => showToast('Hero content saved.')}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider shadow-neon"
                 >
                   <Save className="w-4 h-4" />
@@ -563,28 +806,24 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* TAB 3: SERVICES & CAPABILITIES */}
-        {/* ============================================================== */}
+        {/* TAB 4: SERVICES */}
         {activeTab === 'services' && (
           <div className="space-y-6">
             <div className="pb-6 border-b border-line">
               <h2 className="font-display font-bold text-2xl text-text">
-                Services &amp; Capabilities
+                Services &amp; Capabilities ({services.length})
               </h2>
               <p className="text-xs sm:text-sm text-text-muted">
-                Edit service titles, kickers, descriptions, and feature bullet points.
+                Edit service titles, kickers, descriptions, and deliverables.
               </p>
             </div>
 
             <div className="space-y-6">
               {services.map((svc, idx) => (
                 <div key={svc.num} className="rounded-2xl bg-surface border border-line p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-display font-extrabold text-xl text-volt">
-                      Service {svc.num}
-                    </span>
-                  </div>
+                  <span className="font-display font-extrabold text-xl text-volt block">
+                    Service {svc.num}
+                  </span>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -635,7 +874,7 @@ export default function AdminPage() {
                       Deliverables (One per line)
                     </label>
                     <textarea
-                      rows={3}
+                      rows={4}
                       value={svc.items.join('\n')}
                       onChange={(e) => {
                         const updated = [...services];
@@ -655,7 +894,7 @@ export default function AdminPage() {
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={() => showToast('✓ Services saved live!')}
+                onClick={() => showToast('Services saved.')}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider shadow-neon"
               >
                 <Save className="w-4 h-4" />
@@ -665,23 +904,21 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* TAB 4: PRICING PLANS */}
-        {/* ============================================================== */}
+        {/* TAB 5: PRICING PLANS */}
         {activeTab === 'plans' && (
           <div className="space-y-6">
             <div className="pb-6 border-b border-line">
               <h2 className="font-display font-bold text-2xl text-text">
-                Partnership &amp; Pricing Tiers
+                Engagement Models &amp; Pricing
               </h2>
               <p className="text-xs sm:text-sm text-text-muted">
-                Edit the 3 engagement models shown to prospective clients.
+                Edit starting prices, button labels, descriptions, and features for Project, Retainer, and Partner.
               </p>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               {plans.map((plan, idx) => (
-                <div key={plan.name} className="rounded-2xl bg-surface border border-line p-6 space-y-4">
+                <div key={plan.name} className="rounded-2xl bg-surface border border-line p-6 space-y-3.5">
                   <h4 className="font-display font-bold text-lg text-volt">{plan.name}</h4>
 
                   <div>
@@ -695,6 +932,50 @@ export default function AdminPage() {
                         updatePlans(updated);
                       }}
                       className="w-full bg-bg border border-line rounded-xl px-3 py-2 text-xs text-text focus:outline-none focus:border-volt"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-text-muted mb-1">Starting Price Line</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. From $1,500/month"
+                      value={plan.priceRange || ''}
+                      onChange={(e) => {
+                        const updated = [...plans];
+                        updated[idx] = { ...plan, priceRange: e.target.value };
+                        updatePlans(updated);
+                      }}
+                      className="w-full bg-bg border border-line rounded-xl px-3 py-2 text-xs font-semibold text-text focus:outline-none focus:border-volt"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-text-muted mb-1">Price Note</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Fixed proposal before we start"
+                      value={plan.priceNote || ''}
+                      onChange={(e) => {
+                        const updated = [...plans];
+                        updated[idx] = { ...plan, priceNote: e.target.value };
+                        updatePlans(updated);
+                      }}
+                      className="w-full bg-bg border border-line rounded-xl px-3 py-2 text-xs text-text focus:outline-none focus:border-volt"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-text-muted mb-1">Button Text</label>
+                    <input
+                      type="text"
+                      value={plan.ctaText}
+                      onChange={(e) => {
+                        const updated = [...plans];
+                        updated[idx] = { ...plan, ctaText: e.target.value };
+                        updatePlans(updated);
+                      }}
+                      className="w-full bg-bg border border-line rounded-xl px-3 py-2 text-xs font-bold uppercase text-text focus:outline-none focus:border-volt"
                     />
                   </div>
 
@@ -737,7 +1018,7 @@ export default function AdminPage() {
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={() => showToast('✓ Plans saved live!')}
+                onClick={() => showToast('Pricing plans saved.')}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase tracking-wider shadow-neon"
               >
                 <Save className="w-4 h-4" />
@@ -747,28 +1028,26 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* TAB 5: FAQ MANAGER */}
-        {/* ============================================================== */}
+        {/* TAB 6: FAQ MANAGER */}
         {activeTab === 'faqs' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between pb-6 border-b border-line">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-line">
               <div>
                 <h2 className="font-display font-bold text-2xl text-text">
-                  FAQ Manager
+                  FAQ Manager ({faqs.length})
                 </h2>
                 <p className="text-xs sm:text-sm text-text-muted">
-                  Add new questions and answers or modify existing ones.
+                  Add, edit, or delete questions and answers.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  const updated = [...faqs, { q: 'New question title', a: 'Detailed answer content...' }];
+                  const updated = [{ q: 'New question', a: 'Write your plain-English answer here.' }, ...faqs];
                   updateFaqs(updated);
                   showToast('New FAQ added.');
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-neon"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-neon"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Question</span>
@@ -797,6 +1076,7 @@ export default function AdminPage() {
                         showToast('FAQ deleted.');
                       }}
                       className="p-2 text-text-faint hover:text-red-400"
+                      title="Delete FAQ"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -818,24 +1098,22 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* TAB 6: CUSTOM PAGES CREATOR */}
-        {/* ============================================================== */}
+        {/* TAB 7: CUSTOM PAGES */}
         {activeTab === 'pages' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between pb-6 border-b border-line">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-line">
               <div>
                 <h2 className="font-display font-bold text-2xl text-text">
-                  Custom Pages Builder
+                  Custom Pages ({customPages.length})
                 </h2>
                 <p className="text-xs sm:text-sm text-text-muted">
-                  Create new standalone pages (e.g. /p/about, /p/privacy, /p/case-study) with dedicated URLs.
+                  Manage About, Privacy Policy, and all 4 service pages under /p/[slug]/.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleOpenAddPage}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-neon"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-neon"
               >
                 <Plus className="w-4 h-4" />
                 <span>Create New Page</span>
@@ -844,20 +1122,20 @@ export default function AdminPage() {
 
             <div className="space-y-4">
               {customPages.map((page) => (
-                <div key={page.id} className="rounded-2xl bg-surface border border-line p-6 flex items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-display font-bold text-lg text-text">{page.title}</h4>
+                <div key={page.id} className="rounded-2xl bg-surface border border-line p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <h4 className="font-display font-bold text-base sm:text-lg text-text">{page.title}</h4>
                       <span className="font-mono text-xs text-volt bg-volt/10 px-2 py-0.5 rounded">
-                        /p/{page.slug}
+                        /p/{page.slug}/
                       </span>
                     </div>
                     <p className="text-xs text-text-muted">{page.subtitle}</p>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 flex-shrink-0">
                     <Link
-                      href={`/p/${page.slug}`}
+                      href={`/p/${page.slug}/`}
                       target="_blank"
                       className="p-2 text-text-muted hover:text-volt"
                       title="Preview page"
@@ -895,9 +1173,7 @@ export default function AdminPage() {
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* TAB 7: SETTINGS & BACKUP */}
-        {/* ============================================================== */}
+        {/* TAB 8: SETTINGS & BACKUP */}
         {activeTab === 'settings' && (
           <div className="space-y-8">
             <div className="pb-6 border-b border-line">
@@ -905,14 +1181,13 @@ export default function AdminPage() {
                 Agency Settings &amp; Data Backup
               </h2>
               <p className="text-xs sm:text-sm text-text-muted">
-                Update admin security PIN, enterprise contact info, and backup your site data.
+                Update contact details, booking calendar link, admin PIN, and export/import JSON backups.
               </p>
             </div>
 
-            {/* Contact Details */}
             <div className="rounded-3xl bg-surface border border-line p-6 sm:p-8 space-y-5">
               <h3 className="font-display font-bold text-lg text-text">
-                Agency Contact Information
+                Agency Contact &amp; Booking
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -930,7 +1205,7 @@ export default function AdminPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-text-muted mb-1.5">
-                    Direct Business Phone
+                    Direct Business Phone / WhatsApp
                   </label>
                   <input
                     type="text"
@@ -943,7 +1218,7 @@ export default function AdminPage() {
 
               <div>
                 <label className="block text-xs font-bold text-text-muted mb-1.5">
-                  Office / Coverage Address
+                  Operating Hubs / Address
                 </label>
                 <input
                   type="text"
@@ -953,9 +1228,26 @@ export default function AdminPage() {
                 />
               </div>
 
+              <div className="p-4 rounded-2xl bg-bg border border-line space-y-2">
+                <label className="flex items-center gap-1.5 text-xs font-bold text-volt">
+                  <Calendar className="w-4 h-4" />
+                  <span>Calendly / Cal.com Booking Link (Optional)</span>
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://calendly.com/your-name/scoping-call"
+                  value={settings.calendlyUrl || ''}
+                  onChange={(e) => updateSettings({ calendlyUrl: e.target.value })}
+                  className="w-full bg-surface border border-line rounded-xl px-4 py-3 text-sm text-text focus:outline-none focus:border-volt"
+                />
+                <p className="text-[11px] text-text-muted">
+                  Leave empty to keep CTA buttons saying &ldquo;Send Your Brief&rdquo; (scrolling to the contact form). Paste a valid booking URL to switch them to &ldquo;Schedule Scoping Call&rdquo; opening in a new tab.
+                </p>
+              </div>
+
               <div className="pt-2">
                 <label className="block text-xs font-bold text-volt mb-1.5">
-                  Admin Access Password / PIN (Change to your secret code)
+                  Admin Access Password / PIN
                 </label>
                 <input
                   type="text"
@@ -968,7 +1260,7 @@ export default function AdminPage() {
               <div className="pt-4 flex justify-end">
                 <button
                   type="button"
-                  onClick={() => showToast('✓ Settings updated live!')}
+                  onClick={() => showToast('Settings saved.')}
                   className="px-6 py-3 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-neon"
                 >
                   Save Settings
@@ -976,13 +1268,12 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Backup & Restore */}
             <div className="rounded-3xl bg-surface border border-line p-6 sm:p-8 space-y-6">
               <h3 className="font-display font-bold text-lg text-text">
-                Data Backup &amp; Disaster Recovery
+                Data Backup &amp; Restore
               </h3>
               <p className="text-xs text-text-muted leading-relaxed">
-                Export all your website content (projects, copy, FAQs, pages) as a clean JSON file, or restore from a previous backup anytime.
+                Export all website content (projects, testimonials, hero copy, services, plans, FAQs, pages, settings) as JSON, or restore from a previous backup.
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -996,7 +1287,7 @@ export default function AdminPage() {
                     a.href = url;
                     a.download = `autoniex-cms-backup-${Date.now()}.json`;
                     a.click();
-                    showToast('✓ Backup downloaded successfully!');
+                    showToast('Backup downloaded.');
                   }}
                   className="px-5 py-3 rounded-full bg-surface-2 border border-line hover:border-volt text-text font-display font-bold text-xs uppercase"
                 >
@@ -1015,7 +1306,7 @@ export default function AdminPage() {
                         reader.onload = (event) => {
                           const content = event.target?.result as string;
                           if (content && importDataJSON(content)) {
-                            showToast('✓ Backup restored successfully!');
+                            showToast('Backup restored.');
                           } else {
                             alert('Invalid JSON file format.');
                           }
@@ -1030,14 +1321,14 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    if (confirm('Are you sure you want to reset all content back to factory defaults?')) {
+                    if (confirm('Reset all CMS data back to default site content?')) {
                       resetToDefaults();
-                      showToast('Site reset to initial defaults.');
+                      showToast('Reset to defaults.');
                     }
                   }}
-                  className="px-5 py-3 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-bold uppercase ml-auto"
+                  className="px-5 py-3 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 text-xs font-bold uppercase sm:ml-auto"
                 >
-                  Reset To Factory Defaults
+                  Reset to Defaults
                 </button>
               </div>
             </div>
@@ -1045,14 +1336,16 @@ export default function AdminPage() {
         )}
       </main>
 
-      {/* ============================================================== */}
       {/* MODAL: ADD / EDIT PROJECT */}
-      {/* ============================================================== */}
       {isProjectModalOpen && editingProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
           <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={() => setIsProjectModalOpen(false)} />
 
-          <div className="relative w-full max-w-3xl bg-surface border border-line rounded-3xl shadow-2xl p-6 sm:p-8 z-10 max-h-[92vh] overflow-y-auto">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative w-full max-w-3xl bg-surface border border-line rounded-3xl shadow-2xl p-6 sm:p-8 z-10 max-h-[92vh] overflow-y-auto"
+          >
             <div className="flex items-center justify-between pb-4 border-b border-line mb-6">
               <h3 className="font-display font-bold text-xl text-text">
                 {portfolio.find((p) => p.id === editingProject.id) ? 'Edit Project' : 'Add New Project'}
@@ -1067,56 +1360,74 @@ export default function AdminPage() {
             </div>
 
             <form onSubmit={handleSaveProject} className="space-y-5">
-              {/* Cover Image Selection: Upload or Preset */}
+              {/* Visual / Image Selection */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-text-muted mb-2">
-                  Project Cover Image
+                  Card Visual / Screenshot
                 </label>
-                <div className="flex flex-col sm:flex-row items-center gap-6 p-4 rounded-2xl bg-bg border border-line">
-                  <div className="relative w-44 aspect-video rounded-xl overflow-hidden bg-surface-2 border border-line flex-shrink-0">
-                    <Image
-                      src={editingProject.image || '/images/nova-crm.jpg'}
-                      alt="Preview"
-                      fill
-                      className="object-cover"
-                    />
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 p-4 rounded-2xl bg-bg border border-line">
+                  <div className="relative w-full sm:w-48 aspect-[16/10] rounded-xl overflow-hidden bg-surface-2 border border-line flex-shrink-0">
+                    {isCustomImage(editingProject.image) ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={editingProject.image}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <BrandedProjectVisual
+                        visualKey={editingProject.visualKey}
+                        title={editingProject.title}
+                        client={editingProject.client}
+                        metrics={editingProject.metrics}
+                        compact
+                      />
+                    )}
                   </div>
 
                   <div className="space-y-3 w-full">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <label className="cursor-pointer px-4 py-2 rounded-xl bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-sm">
-                        <span>Upload Custom Image</span>
+                        <span>Upload Screenshot</span>
                         <input type="file" accept="image/*" onChange={handleImageFileUpload} className="hidden" />
                       </label>
-                      <span className="text-[11px] text-text-faint">Or pick realistic preset:</span>
+                      {editingProject.image && (
+                        <button
+                          type="button"
+                          onClick={() => setEditingProject({ ...editingProject, image: '' })}
+                          className="px-3 py-2 rounded-xl bg-surface border border-line text-[11px] font-bold text-text-muted hover:text-text"
+                        >
+                          Use Branded Mockup
+                        </button>
+                      )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {presetImages.map((pr) => (
-                        <button
-                          key={pr.path}
-                          type="button"
-                          onClick={() => setEditingProject({ ...editingProject, image: pr.path })}
-                          className={`text-left text-[11px] px-2.5 py-1 rounded-lg border truncate transition-colors ${
-                            editingProject.image === pr.path
-                              ? 'bg-volt/10 text-volt border-volt'
-                              : 'bg-surface text-text-muted border-line hover:text-text'
-                          }`}
-                        >
-                          {pr.label}
-                        </button>
-                      ))}
+                    <div>
+                      <label className="block text-[11px] font-semibold text-text-muted mb-1">
+                        Branded Mockup Style (shown when no custom screenshot is uploaded)
+                      </label>
+                      <select
+                        value={editingProject.visualKey || ''}
+                        onChange={(e) => setEditingProject({ ...editingProject, visualKey: e.target.value })}
+                        className="w-full bg-surface border border-line rounded-xl px-3 py-2 text-xs text-text focus:outline-none focus:border-volt"
+                      >
+                        {VISUAL_KEY_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* YouTube Video URL Input with Live Preview! */}
+              {/* YouTube Video URL */}
               <div className="p-4 rounded-2xl bg-bg border border-line space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <label className="text-xs font-bold uppercase tracking-wider text-volt flex items-center gap-1.5">
                     <Video className="w-4 h-4" />
-                    <span>YouTube Video URL (Runs on Frontend Modal!)</span>
+                    <span>YouTube Video URL (Optional)</span>
                   </label>
                   <span className="text-[10px] text-text-faint">Watch link, Shorts or Embed</span>
                 </div>
@@ -1127,11 +1438,6 @@ export default function AdminPage() {
                   onChange={(e) => setEditingProject({ ...editingProject, video: e.target.value })}
                   className="w-full bg-surface border border-line rounded-xl px-4 py-2.5 text-xs text-text focus:outline-none focus:border-volt"
                 />
-                {editingProject.video && (
-                  <p className="text-[11px] text-cyber-teal">
-                    ✓ Video attached! Clicking this card on the website will play this YouTube video inside the modal.
-                  </p>
-                )}
               </div>
 
               {/* Title & Category */}
@@ -1151,13 +1457,13 @@ export default function AdminPage() {
                   <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">Category</label>
                   <select
                     value={editingProject.cat}
-                    onChange={(e) => setEditingProject({ ...editingProject, cat: e.target.value as any })}
+                    onChange={(e) => setEditingProject({ ...editingProject, cat: e.target.value as PortfolioItem['cat'] })}
                     className="w-full bg-bg border border-line rounded-xl px-4 py-2.5 text-sm text-text focus:outline-none focus:border-volt"
                   >
                     <option value="automation">Automation System</option>
                     <option value="agents">AI Agent</option>
                     <option value="websites">Website / Web App</option>
-                    <option value="marketing">Growth Marketing</option>
+                    <option value="marketing">Follow-Up &amp; Growth</option>
                   </select>
                 </div>
               </div>
@@ -1168,7 +1474,7 @@ export default function AdminPage() {
                   <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">Client &amp; City</label>
                   <input
                     type="text"
-                    placeholder="e.g. Apex Corp (London, UK)"
+                    placeholder="e.g. Apex Growth Partners (London, UK)"
                     value={editingProject.client || ''}
                     onChange={(e) => setEditingProject({ ...editingProject, client: e.target.value })}
                     className="w-full bg-bg border border-line rounded-xl px-4 py-2.5 text-sm text-text focus:outline-none focus:border-volt"
@@ -1179,7 +1485,7 @@ export default function AdminPage() {
                   <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">Key Metric / Result</label>
                   <input
                     type="text"
-                    placeholder="e.g. +340% leads in 60 days"
+                    placeholder="e.g. 80%+ support deflection (routine tickets)"
                     value={editingProject.metrics || ''}
                     onChange={(e) => setEditingProject({ ...editingProject, metrics: e.target.value })}
                     className="w-full bg-bg border border-line rounded-xl px-4 py-2.5 text-sm text-text focus:outline-none focus:border-volt"
@@ -1187,15 +1493,46 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Blurb */}
+              {/* Summary */}
               <div>
-                <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">Executive Summary</label>
+                <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">Short Summary</label>
                 <textarea
                   rows={2}
                   value={editingProject.blurb}
                   onChange={(e) => setEditingProject({ ...editingProject, blurb: e.target.value })}
                   className="w-full bg-bg border border-line rounded-xl px-4 py-2 text-sm text-text focus:outline-none focus:border-volt resize-none"
                 />
+              </div>
+
+              {/* Problem / Solution / Result (shown on /case-studies/ and modal) */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-cyber-orange mb-1">Problem</label>
+                  <textarea
+                    rows={3}
+                    value={editingProject.problem || ''}
+                    onChange={(e) => setEditingProject({ ...editingProject, problem: e.target.value })}
+                    className="w-full bg-bg border border-line rounded-xl px-3 py-2 text-xs text-text focus:outline-none focus:border-volt resize-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-volt mb-1">What Autoniex Built</label>
+                  <textarea
+                    rows={3}
+                    value={editingProject.solution || ''}
+                    onChange={(e) => setEditingProject({ ...editingProject, solution: e.target.value })}
+                    className="w-full bg-bg border border-line rounded-xl px-3 py-2 text-xs text-text focus:outline-none focus:border-volt resize-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-cyber-teal mb-1">Result</label>
+                  <textarea
+                    rows={3}
+                    value={editingProject.result || ''}
+                    onChange={(e) => setEditingProject({ ...editingProject, result: e.target.value })}
+                    className="w-full bg-bg border border-line rounded-xl px-3 py-2 text-xs text-text focus:outline-none focus:border-volt resize-none"
+                  />
+                </div>
               </div>
 
               {/* Deliverables & Stack */}
@@ -1231,7 +1568,6 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Actions */}
               <div className="pt-4 flex items-center justify-end gap-3 border-t border-line">
                 <button
                   type="button"
@@ -1244,7 +1580,7 @@ export default function AdminPage() {
                   type="submit"
                   className="px-7 py-2.5 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-neon"
                 >
-                  Save &amp; Go Live
+                  Save Project
                 </button>
               </div>
             </form>
@@ -1252,14 +1588,159 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* ============================================================== */}
+      {/* MODAL: ADD / EDIT TESTIMONIAL */}
+      {isTestimonialModalOpen && editingTestimonial && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={() => setIsTestimonialModalOpen(false)} />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative w-full max-w-xl bg-surface border border-line rounded-3xl shadow-2xl p-6 sm:p-8 z-10 max-h-[92vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-line mb-6">
+              <h3 className="font-display font-bold text-xl text-text">
+                {testimonials.find((t) => t.id === editingTestimonial.id) ? 'Edit Testimonial' : 'Add Real Client Testimonial'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsTestimonialModalOpen(false)}
+                className="text-text-muted hover:text-text p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveTestimonial} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">
+                  Client Quote *
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  placeholder="Write the exact quote your client shared..."
+                  value={editingTestimonial.quote}
+                  onChange={(e) => setEditingTestimonial({ ...editingTestimonial, quote: e.target.value })}
+                  className="w-full bg-bg border border-line rounded-xl px-4 py-3 text-sm text-text focus:outline-none focus:border-volt resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">
+                    Client Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Sarah Patel"
+                    value={editingTestimonial.name}
+                    onChange={(e) => setEditingTestimonial({ ...editingTestimonial, name: e.target.value })}
+                    className="w-full bg-bg border border-line rounded-xl px-4 py-2.5 text-sm text-text focus:outline-none focus:border-volt"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">
+                    Star Rating
+                  </label>
+                  <select
+                    value={editingTestimonial.rating}
+                    onChange={(e) => setEditingTestimonial({ ...editingTestimonial, rating: Number(e.target.value) })}
+                    className="w-full bg-bg border border-line rounded-xl px-4 py-2.5 text-sm text-text focus:outline-none focus:border-volt"
+                  >
+                    <option value={5}>5 Stars</option>
+                    <option value={4}>4 Stars</option>
+                    <option value={3}>3 Stars</option>
+                    <option value={2}>2 Stars</option>
+                    <option value={1}>1 Star</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">
+                    Company / Trade
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Northside HVAC"
+                    value={editingTestimonial.business}
+                    onChange={(e) => setEditingTestimonial({ ...editingTestimonial, business: e.target.value })}
+                    className="w-full bg-bg border border-line rounded-xl px-4 py-2.5 text-sm text-text focus:outline-none focus:border-volt"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1.5">
+                    City / Region
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Austin, TX"
+                    value={editingTestimonial.location}
+                    onChange={(e) => setEditingTestimonial({ ...editingTestimonial, location: e.target.value })}
+                    className="w-full bg-bg border border-line rounded-xl px-4 py-2.5 text-sm text-text focus:outline-none focus:border-volt"
+                  />
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-bg border border-line flex flex-wrap items-center gap-3">
+                {editingTestimonial.avatar && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={editingTestimonial.avatar}
+                    alt="Avatar preview"
+                    className="w-10 h-10 rounded-full object-cover border border-line"
+                  />
+                )}
+                <label className="cursor-pointer px-4 py-2 rounded-xl bg-surface border border-line hover:border-volt text-xs font-bold text-text">
+                  <span>Upload Client Photo / Logo</span>
+                  <input type="file" accept="image/*" onChange={handleTestimonialAvatarUpload} className="hidden" />
+                </label>
+                {editingTestimonial.avatar && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingTestimonial({ ...editingTestimonial, avatar: '' })}
+                    className="text-xs text-red-400 font-bold"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-line">
+                <button
+                  type="button"
+                  onClick={() => setIsTestimonialModalOpen(false)}
+                  className="px-5 py-2.5 rounded-full border border-line text-xs font-bold text-text-muted hover:text-text"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-7 py-2.5 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-neon"
+                >
+                  Save Testimonial
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* MODAL: ADD / EDIT CUSTOM PAGE */}
-      {/* ============================================================== */}
       {isPageModalOpen && editingPage && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
           <div className="fixed inset-0 bg-black/80 backdrop-blur-md" onClick={() => setIsPageModalOpen(false)} />
 
-          <div className="relative w-full max-w-3xl bg-surface border border-line rounded-3xl shadow-2xl p-6 sm:p-8 z-10 max-h-[92vh] overflow-y-auto">
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="relative w-full max-w-3xl bg-surface border border-line rounded-3xl shadow-2xl p-6 sm:p-8 z-10 max-h-[92vh] overflow-y-auto"
+          >
             <div className="flex items-center justify-between pb-4 border-b border-line mb-6">
               <h3 className="font-display font-bold text-xl text-text">
                 {customPages.find((p) => p.id === editingPage.id) ? 'Edit Page' : 'Create Custom Page'}
@@ -1331,7 +1812,7 @@ export default function AdminPage() {
                   type="submit"
                   className="px-7 py-2.5 rounded-full bg-volt text-volt-ink font-display font-bold text-xs uppercase shadow-neon"
                 >
-                  Publish Page Live
+                  Save Page
                 </button>
               </div>
             </form>

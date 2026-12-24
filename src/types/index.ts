@@ -47,6 +47,16 @@ export interface FaqItem {
   a: string;
 }
 
+export interface TestimonialItem {
+  id: string;
+  quote: string;
+  name: string;
+  business: string;
+  location: string;
+  rating: number;
+  avatar?: string;
+}
+
 export interface CustomPage {
   id: string;
   slug: string;

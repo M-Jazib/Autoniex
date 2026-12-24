@@ -333,9 +333,6 @@ Project Overview: ${details || 'N/A'}
                   <span>Send Your Project Brief</span>
                   <Sparkles className="w-5 h-5 text-volt flex-shrink-0" />
                 </h3>
-                <p className="text-xs text-text-muted mt-1 leading-relaxed">
-                  Delivered directly to <strong className="text-text">{contactEmail}</strong> with automated receipt tracking.
-                </p>
               </div>
 
               {submitted ? (

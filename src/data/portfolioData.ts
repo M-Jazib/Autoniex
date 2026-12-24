@@ -3,6 +3,7 @@ import {
   ServiceItem,
   EngagementPlan,
   FaqItem,
+  TestimonialItem,
   HeroContent,
   SiteSettings,
   CustomPage,
@@ -666,3 +667,6 @@ export const FAQS: FaqItem[] = [
     a: "Every project comes with 30 days of free support. If something breaks, an app updates, or a workflow needs a small adjustment, we fix it at no extra cost. After that, you can either run it on your own or join our monthly Retainer — zero pressure.",
   },
 ];
+
+// Real client testimonials added via Admin Panel (kept empty by default — never fabricate fake reviews)
+export const INITIAL_TESTIMONIALS: TestimonialItem[] = [];
