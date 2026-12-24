@@ -63,6 +63,7 @@ export default function ContactBrief() {
   const [model, setModel] = useState('Not sure yet');
   const [budget, setBudget] = useState('$2k – $5k');
   const [details, setDetails] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [consent, setConsent] = useState(false);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -128,60 +129,104 @@ Project Overview: ${details || 'N/A'}
     setStatusMsg('');
     setIsError(false);
 
-    try {
-      const res = await fetch(`https://formsubmit.co/ajax/${contactEmail}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          _subject: `New Autoniex Project Enquiry from ${name} (${company || 'Home-Service Lead'})`,
-          _template: 'table',
-          _captcha: 'false',
-          name,
-          email,
-          company: company || 'Not Specified',
-          phone: phone || 'Not Specified',
-          service,
-          engagement_model: model,
-          budget,
-          project_details: details,
-          privacy_consent: 'Agreed to be contacted about enquiry',
-          submission_time: new Date().toLocaleString(),
-        }),
-      });
+    const payload = {
+      name: name.trim(),
+      email: email.trim(),
+      company: company.trim() || 'Not Specified',
+      phone: phone.trim() || 'Not Specified',
+      service,
+      engagement_model: model,
+      budget,
+      project_details: details.trim(),
+      privacy_consent: consent,
+      website_url: honeypot,
+      submission_time: new Date().toLocaleString(),
+    };
 
-      if (res.ok) {
-        setSubmitted(true);
-        gaEvent('generate_lead', {
-          event_category: 'contact_form',
-          service_selected: service,
-          budget_range: budget,
+    const markSuccess = () => {
+      setSubmitted(true);
+      gaEvent('generate_lead', {
+        event_category: 'contact_form',
+        service_selected: service,
+        budget_range: budget,
+      });
+      pixelEvent('Lead');
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.6 },
+        colors: ['#c6f52e', '#4fe0c0', '#449100'],
+      });
+      setStatusMsg(
+        `Thank you, ${name}! Your brief has been sent directly to ${contactEmail}. We will reply within 24 hours.`
+      );
+    };
+
+    try {
+      // 1) Primary: Direct Hostinger PHP endpoint -> delivers straight to info@autoniex.com
+      let delivered = false;
+      try {
+        const phpRes = await fetch('/send-brief.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify(payload),
         });
-        pixelEvent('Lead');
-        confetti({
-          particleCount: 90,
-          spread: 75,
-          origin: { y: 0.6 },
-          colors: ['#c6f52e', '#4fe0c0', '#449100'],
+        const phpContentType = phpRes.headers.get('content-type') || '';
+        if (phpRes.ok && phpContentType.includes('application/json')) {
+          const phpData = await phpRes.json();
+          if (phpData?.success === true || phpData?.success === 'true') {
+            delivered = true;
+          }
+        }
+      } catch {
+        // Ignore and try FormSubmit fallback below
+      }
+
+      // 2) Fallback: FormSubmit AJAX endpoint (strictly verify JSON success field!)
+      if (!delivered) {
+        const res = await fetch(`https://formsubmit.co/ajax/${contactEmail}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            _subject: `New Autoniex Project Enquiry from ${name} (${company || 'Home-Service Lead'})`,
+            _template: 'table',
+            _captcha: 'false',
+            _replyto: payload.email,
+            name: payload.name,
+            email: payload.email,
+            company: payload.company,
+            phone: payload.phone,
+            service: payload.service,
+            engagement_model: payload.engagement_model,
+            budget: payload.budget,
+            project_details: payload.project_details,
+            privacy_consent: 'Agreed to be contacted about enquiry',
+            submission_time: payload.submission_time,
+          }),
         });
-        setStatusMsg(
-          `Thank you, ${name}! Your brief has been sent to ${contactEmail}. We will reply within 24 hours.`
-        );
-      } else {
-        throw new Error('Direct endpoint returned status ' + res.status);
+
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && (data.success === true || data.success === 'true')) {
+          delivered = true;
+        } else {
+          throw new Error(data?.message || `Delivery failed (status ${res.status})`);
+        }
+      }
+
+      if (delivered) {
+        markSuccess();
       }
     } catch {
       setIsError(true);
-      const subject = encodeURIComponent(`New Project Enquiry from ${name} (${service})`);
-      const body = encodeURIComponent(
-        `Hello Autoniex Team,\n\nName: ${name}\nEmail: ${email}\nCompany: ${company}\nPhone: ${phone}\nService: ${service}\nEngagement Model: ${model}\nBudget: ${budget}\n\nProject Details:\n${details}`
+      setStatusMsg(
+        `Could not send automatically right now. Please click "Copy Brief" or email ${contactEmail} directly (or message us on WhatsApp).`
       );
-      setStatusMsg(`Opening your email app to send directly to ${contactEmail}...`);
-      setTimeout(() => {
-        window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
-      }, 900);
     } finally {
       setLoading(false);
     }
@@ -357,6 +402,18 @@ Project Overview: ${details || 'N/A'}
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
+                  {/* Anti-spam honeypot field (hidden from real visitors) */}
+                  <input
+                    type="text"
+                    name="website_url"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    className="hidden"
+                    aria-hidden="true"
+                  />
+
                   {/* Row 1: Name & Email */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
