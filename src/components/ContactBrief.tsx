@@ -125,6 +125,14 @@ Project Overview: ${details || 'N/A'}
       return;
     }
 
+    if (honeypot) {
+      setSubmitted(true);
+      setStatusMsg(
+        `Thank you, ${name}! Your brief has been sent directly to ${contactEmail}. We will reply within 24 hours.`
+      );
+      return;
+    }
+
     setLoading(true);
     setStatusMsg('');
     setIsError(false);
@@ -163,64 +171,35 @@ Project Overview: ${details || 'N/A'}
     };
 
     try {
-      // 1) Primary: Direct Hostinger PHP endpoint -> delivers straight to info@autoniex.com
-      let delivered = false;
-      try {
-        const phpRes = await fetch('/send-brief.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify(payload),
-        });
-        const phpContentType = phpRes.headers.get('content-type') || '';
-        if (phpRes.ok && phpContentType.includes('application/json')) {
-          const phpData = await phpRes.json();
-          if (phpData?.success === true || phpData?.success === 'true') {
-            delivered = true;
-          }
-        }
-      } catch {
-        // Ignore and try FormSubmit fallback below
-      }
+      const res = await fetch(`https://formsubmit.co/ajax/${contactEmail}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: `New Autoniex Project Enquiry from ${payload.name} (${company.trim() || 'Home-Service Lead'})`,
+          _template: 'table',
+          _captcha: 'false',
+          _replyto: payload.email,
+          name: payload.name,
+          email: payload.email,
+          company: payload.company,
+          phone: payload.phone,
+          service: payload.service,
+          engagement_model: payload.engagement_model,
+          budget: payload.budget,
+          project_details: payload.project_details,
+          privacy_consent: 'Agreed to be contacted about enquiry',
+          submission_time: payload.submission_time,
+        }),
+      });
 
-      // 2) Fallback: FormSubmit AJAX endpoint (strictly verify JSON success field!)
-      if (!delivered) {
-        const res = await fetch(`https://formsubmit.co/ajax/${contactEmail}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            _subject: `New Autoniex Project Enquiry from ${name} (${company || 'Home-Service Lead'})`,
-            _template: 'table',
-            _captcha: 'false',
-            _replyto: payload.email,
-            name: payload.name,
-            email: payload.email,
-            company: payload.company,
-            phone: payload.phone,
-            service: payload.service,
-            engagement_model: payload.engagement_model,
-            budget: payload.budget,
-            project_details: payload.project_details,
-            privacy_consent: 'Agreed to be contacted about enquiry',
-            submission_time: payload.submission_time,
-          }),
-        });
-
-        const data = await res.json().catch(() => null);
-        if (res.ok && data && (data.success === true || data.success === 'true')) {
-          delivered = true;
-        } else {
-          throw new Error(data?.message || `Delivery failed (status ${res.status})`);
-        }
-      }
-
-      if (delivered) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && (data.success === true || data.success === 'true')) {
         markSuccess();
+      } else {
+        throw new Error(data?.message || `Delivery failed (status ${res.status})`);
       }
     } catch {
       setIsError(true);
